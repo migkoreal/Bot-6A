@@ -1,0 +1,143 @@
+<!DOCTYPE html><html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>6° Ano A Bot</title>
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#020617,#0f172a,#1e293b);color:white;min-height:100vh;padding:20px}
+.container{max-width:500px;margin:auto;animation:fade .5s ease}
+@keyframes fade{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+input,button{width:100%;padding:14px;margin:8px 0;border:none;border-radius:14px;font-size:16px}
+input{background:rgba(255,255,255,.08);color:white}
+button{background:cyan;color:black;font-weight:bold}
+.card{background:rgba(255,255,255,.08);padding:18px;border-radius:14px;margin:10px 0;cursor:pointer}
+.hidden{display:none}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:999}
+</style>
+</head>
+<body><div class="container" id="login">
+<h1>6° Ano A Bot</h1>
+<input id="nomeInput" placeholder="Digite seu nome">
+<button onclick="entrar()">Entrar</button>
+</div><div class="container hidden" id="menu">
+<h2 id="boasvindas"></h2>
+<div id="funcoes"></div>
+</div><div class="container hidden" id="detalhe">
+<h2 id="tituloDetalhe"></h2>
+<div class="card" id="respostaDetalhe"></div>
+<button onclick="voltarMenu()">Voltar</button>
+</div><div id="modal">
+<div style="background:#0f172a;padding:25px;border-radius:20px;width:90%;max-width:400px">
+<h3 id="modalTitulo"></h3>
+<input id="modalNome" placeholder="Nome da função">
+<input id="modalResposta" placeholder="Resposta">
+<button onclick="salvarAdmin()">Salvar</button>
+<button onclick="fecharModal()" style="background:#334155;color:white">Cancelar</button>
+</div>
+</div><script>
+let nome=localStorage.getItem('nome6A')||'';
+let membros=JSON.parse(localStorage.getItem('membros6A'))||[];
+let funcoes=JSON.parse(localStorage.getItem('funcoes6A'))||[{titulo:'Membros',resposta:''}];
+if(!funcoes.find(f=>f.titulo==='Membros')){
+ funcoes.unshift({titulo:'Membros',resposta:''});
+ localStorage.setItem('funcoes6A',JSON.stringify(funcoes));
+}
+let adminNome='Jorge Miguel de Souza Umbelino Dantas';
+let modoAdmin='';
+
+function entrar(){
+ let valor=document.getElementById('nomeInput').value.trim();
+ if(!valor)return;
+ nome=valor;
+ localStorage.setItem('nome6A',nome);
+ abrirMenu();
+}
+
+function abrirMenu(){
+ if(nome && !membros.includes(nome)){
+  membros.push(nome);
+  localStorage.setItem('membros6A',JSON.stringify(membros));
+ }
+ document.getElementById('login').classList.add('hidden');
+ document.getElementById('detalhe').classList.add('hidden');
+ document.getElementById('menu').classList.remove('hidden');
+ document.getElementById('boasvindas').innerText='Olá, '+nome;
+ renderizarFuncoes();
+ if(nome===adminNome)renderizarAdmin();
+}
+
+function renderizarFuncoes(){
+ let area=document.getElementById('funcoes');
+ area.innerHTML='';
+ funcoes.forEach(f=>{
+  let div=document.createElement('div');
+  div.className='card';
+  div.innerHTML='<h3>'+f.titulo+'</h3>';
+  div.onclick=()=>{
+   if(f.titulo==='Membros') abrirDetalhe('Membros',membros.join('\n'));
+   else abrirDetalhe(f.titulo,f.resposta||'Sem resposta cadastrada');
+  };
+  area.appendChild(div);
+ });
+}
+
+function renderizarAdmin(){
+ let area=document.getElementById('funcoes');
+ ['Adicionar função','Editar função','Remover função'].forEach(txt=>{
+  let div=document.createElement('div');
+  div.className='card';
+  div.innerHTML='<h3>'+txt+'</h3>';
+  div.onclick=()=>abrirModal(txt);
+  area.appendChild(div);
+ });
+}
+
+function abrirModal(tipo){
+ modoAdmin=tipo;
+ document.getElementById('modalTitulo').innerText=tipo;
+ document.getElementById('modalNome').value='';
+ document.getElementById('modalResposta').value='';
+ document.getElementById('modalResposta').style.display=(tipo==='Remover função')?'none':'block';
+ document.getElementById('modal').style.display='flex';
+}
+
+function fecharModal(){
+ document.getElementById('modal').style.display='none';
+}
+
+function salvarAdmin(){
+ let titulo=document.getElementById('modalNome').value.trim();
+ let resposta=document.getElementById('modalResposta').value.trim();
+
+ if(modoAdmin==='Adicionar função' && titulo && resposta){
+  funcoes.push({titulo,resposta});
+ }
+
+ if(modoAdmin==='Editar função'){
+  let f=funcoes.find(x=>x.titulo===titulo);
+  if(f && resposta)f.resposta=resposta;
+ }
+
+ if(modoAdmin==='Remover função'){
+  funcoes=funcoes.filter(x=>x.titulo!==titulo || x.titulo==='Membros');
+ }
+
+ localStorage.setItem('funcoes6A',JSON.stringify(funcoes));
+ fecharModal();
+ abrirMenu();
+}
+
+function abrirDetalhe(t,r){
+ document.getElementById('menu').classList.add('hidden');
+ document.getElementById('detalhe').classList.remove('hidden');
+ document.getElementById('tituloDetalhe').innerText=t;
+ document.getElementById('respostaDetalhe').innerText=r;
+}
+
+function voltarMenu(){
+ abrirMenu();
+}
+
+if(nome)abrirMenu();
+</script></body>
+  </html>
